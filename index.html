@@ -32,12 +32,22 @@
             <a href="#home" class="active">หน้าแรก</a>
             <a href="#story">เรื่องราว</a>
             <a href="#materials">วัสดุอุปกรณ์</a>
-            <a href="#courses">คอร์สเรียน</a>
+            <a href="courses.html">คอร์สเรียน</a>
             <a href="#gallery">แกลเลอรี</a>
             <a href="#shop">ร้านค้า</a>
             <a href="#faq">คำถาม</a>
-            <a href="#courses" class="btn-nav-cta">เริ่มเรียนเลย</a>
         </nav>
+        <div class="header-auth">
+            <!-- Logged out state -->
+            <a href="auth.html" class="btn-nav-cta" id="authLoginBtn">เข้าสู่ระบบ</a>
+            <!-- Logged in state -->
+            <div class="user-menu-header" id="userMenuHeader" style="display:none;">
+                <div class="user-avatar-sm" id="userAvatarSm">U</div>
+                <span class="user-name-sm" id="userNameSm">ผู้ใช้</span>
+                <a href="courses.html" class="btn-nav-cta">เข้าเรียน</a>
+                <button class="btn-logout-header" id="headerLogoutBtn">ออก</button>
+            </div>
+        </div>
         <button class="theme-toggle" id="themeToggle" aria-label="เปลี่ยนธีม">
             <span class="theme-toggle-icon" id="themeIcon">🌙</span>
         </button>
@@ -74,7 +84,7 @@
             </p>
 
             <div class="hero-actions">
-                <a href="#courses" class="btn-primary" id="hero-cta-primary">
+                <a href="courses.html" class="btn-primary" id="hero-cta-primary">
                     เริ่มเรียนฟรีวันนี้ →
                 </a>
                 <a href="#story" class="btn-secondary" id="hero-cta-secondary">
@@ -220,58 +230,11 @@
             <button class="course-tab" data-filter="advanced">ระดับสูง</button>
         </div>
 
-        <div class="course-grid reveal">
-            <!-- Beginner Course -->
-            <div class="course-card" data-level="beginner" id="course-beginner-1">
-                <div class="course-card-image">
-                    <img src="images/weaving_beginner.png" alt="คอร์สพื้นฐานการสานกระจูด" loading="lazy">
-                    <span class="course-level beginner">ระดับเริ่มต้น</span>
-                    <span class="course-duration">⏱ 6 ชั่วโมง</span>
-                </div>
-                <div class="course-card-body">
-                    <h3>พื้นฐานการสานลายขัด</h3>
-                    <p>เรียนรู้การจับเส้นกระจูด การขึ้นฐานพื้นฐาน ลายขัด และลายสอง สำหรับผู้เริ่มต้นโดยเฉพาะ
-                        ปูพื้นฐานสู่การขึ้นรูปทรง</p>
-                    <div class="course-meta">
-                        <span class="lessons">📚 12 บทเรียน</span>
-                        <a href="#" class="course-link">เริ่มเรียน →</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Intermediate Course -->
-            <div class="course-card" data-level="intermediate" id="course-intermediate-1">
-                <div class="course-card-image">
-                    <img src="images/weaving_intermediate.png" alt="คอร์สสร้างสรรค์กระเป๋ากระจูด" loading="lazy">
-                    <span class="course-level intermediate">ระดับกลาง</span>
-                    <span class="course-duration">⏱ 10 ชั่วโมง</span>
-                </div>
-                <div class="course-card-body">
-                    <h3>สร้างสรรค์กระเป๋าทรง Tote</h3>
-                    <p>เทคนิคการขึ้นบล็อกกระเป๋า การเก็บขอบให้สวยงาม การเย็บติดหูหิ้วหนังสัตว์ การซ่อนปลายเส้นแบบโปร</p>
-                    <div class="course-meta">
-                        <span class="lessons">📚 18 บทเรียน</span>
-                        <a href="#" class="course-link">เริ่มเรียน →</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Advanced Course -->
-            <div class="course-card" data-level="advanced" id="course-advanced-1">
-                <div class="course-card-image">
-                    <img src="images/weaving_advanced.png" alt="คอร์สกระจูดเพื่อของแต่งบ้าน" loading="lazy">
-                    <span class="course-level advanced">ระดับสูง</span>
-                    <span class="course-duration">⏱ 15 ชั่วโมง</span>
-                </div>
-                <div class="course-card-body">
-                    <h3>กระจูดเพื่อของแต่งบ้าน</h3>
-                    <p>ลายประยุกต์ขั้นสูง ลายดอกพิกุล ลายลูกแก้ว การเข้ามุมกระเป๋าทรงต่างๆ และการตกแต่งด้วยผ้าหนังสัตว์
-                    </p>
-                    <div class="course-meta">
-                        <span class="lessons">📚 24 บทเรียน</span>
-                        <a href="#" class="course-link">เริ่มเรียน →</a>
-                    </div>
-                </div>
+        <div class="course-grid reveal" id="homeCourseGrid">
+            <!-- โหลดจาก Supabase -->
+            <div style="grid-column:1/-1; text-align:center; padding:40px; color:#777;">
+                <span class="btn-loader" style="display:inline-block; width:30px; height:30px; border:3px solid rgba(85,107,47,0.2); border-top-color:#556B2F; border-radius:50%; animation:spin 0.8s linear infinite;"></span>
+                <p style="margin-top:12px;">กำลังโหลดคอร์ส...</p>
             </div>
         </div>
     </section>
@@ -331,52 +294,11 @@
             <p>ตอบโจทย์ทุกคนที่อยากเรียนแต่หาซื้อของไม่ได้ ส่งตรงจากชุมชนทะเลน้อย พัทลุง</p>
         </div>
 
-        <div class="shop-grid reveal">
-            <div class="shop-card" id="shop-item-1">
-                <span class="shop-card-badge">🔥 ขายดี</span>
-                <div class="shop-card-image">
-                    <img src="images/shop_kit.png" alt="ชุดคิทสำหรับผู้เริ่มต้น" loading="lazy">
-                </div>
-                <div class="shop-card-body">
-                    <h3>ชุดคิท Beginner Set</h3>
-                    <p>ชุดเริ่มต้นครบเซ็ต มีเส้นกระจูดย้อมสี 5 สี + กรรไกร + เข็มสาน + คู่มือ + บล็อกไม้เล็ก
-                        พร้อมเรียนทันที!</p>
-                    <div class="shop-price">
-                        <span class="price">฿590 <span class="original">฿790</span></span>
-                        <button class="btn-cart" id="btn-cart-1">🛒 สั่งซื้อ</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="shop-card" id="shop-item-2">
-                <div class="shop-card-image">
-                    <img src="images/materials_tools.png" alt="เส้นกระจูดย้อมสีธรรมชาติ" loading="lazy">
-                </div>
-                <div class="shop-card-body">
-                    <h3>เส้นกระจูดย้อมสี (50 เส้น)</h3>
-                    <p>เส้นกระจูดคัดพิเศษ ย้อมสีธรรมชาติจากชุมชน มีให้เลือก 12 สี ส่งตรงจากทะเลน้อย
-                        ช่วยกระจายรายได้สู่ชาวบ้าน</p>
-                    <div class="shop-price">
-                        <span class="price">฿280</span>
-                        <button class="btn-cart" id="btn-cart-2">🛒 สั่งซื้อ</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="shop-card" id="shop-item-3">
-                <span class="shop-card-badge">✨ ใหม่</span>
-                <div class="shop-card-image">
-                    <img src="images/weaving_intermediate.png" alt="ชุดคิทกระเป๋า Tote" loading="lazy">
-                </div>
-                <div class="shop-card-body">
-                    <h3>ชุดคิท Tote Bag Set</h3>
-                    <p>ชุดเกรดกลาง สำหรับสานกระเป๋าทรง Tote ครบเซ็ต พร้อมบล็อกไม้ทรงกระเป๋า สายหนังแท้
-                        และเส้นกระจูดเพียงพอ</p>
-                    <div class="shop-price">
-                        <span class="price">฿1,290 <span class="original">฿1,590</span></span>
-                        <button class="btn-cart" id="btn-cart-3">🛒 สั่งซื้อ</button>
-                    </div>
-                </div>
+        <div class="shop-grid reveal" id="homeShopGrid">
+            <!-- โหลดจาก Supabase -->
+            <div style="grid-column:1/-1; text-align:center; padding:40px; color:#777;">
+                <span class="btn-loader" style="display:inline-block; width:30px; height:30px; border:3px solid rgba(85,107,47,0.2); border-top-color:#556B2F; border-radius:50%; animation:spin 0.8s linear infinite;"></span>
+                <p style="margin-top:12px;">กำลังโหลดสินค้า...</p>
             </div>
         </div>
     </section>
@@ -554,7 +476,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
 </body>
 
 </html>

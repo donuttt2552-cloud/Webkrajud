@@ -2,6 +2,58 @@
    สานเสน่ห์กระจูด — Main Application Script
    ================================================ */
 
+// ===== Supabase Auth Integration =====
+import { supabase } from './supabase-config.js';
+
+// Auth state listener for header
+const authLoginBtn = document.getElementById('authLoginBtn');
+const userMenuHeader = document.getElementById('userMenuHeader');
+const userAvatarSm = document.getElementById('userAvatarSm');
+const userNameSm = document.getElementById('userNameSm');
+const headerLogoutBtn = document.getElementById('headerLogoutBtn');
+
+async function initAuth() {
+    if (!authLoginBtn || !userMenuHeader) return;
+
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (session) {
+        authLoginBtn.style.display = 'none';
+        userMenuHeader.style.display = 'flex';
+
+        try {
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('name')
+                .eq('id', session.user.id)
+                .single();
+
+            if (profile) {
+                userNameSm.textContent = profile.name || session.user.email || 'ผู้ใช้';
+                userAvatarSm.textContent = (profile.name || 'U').charAt(0).toUpperCase();
+            } else {
+                userNameSm.textContent = session.user.email || 'ผู้ใช้';
+                userAvatarSm.textContent = 'U';
+            }
+        } catch (e) {
+            console.log('Supabase not configured yet');
+        }
+    } else {
+        authLoginBtn.style.display = '';
+        userMenuHeader.style.display = 'none';
+    }
+
+    if (headerLogoutBtn) {
+        headerLogoutBtn.addEventListener('click', async () => {
+            await supabase.auth.signOut();
+            window.location.reload();
+        });
+    }
+}
+
+initAuth();
+
+
 document.addEventListener('DOMContentLoaded', () => {
 
     // ===== HEADER SCROLL EFFECT =====
@@ -346,5 +398,235 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // ===== LOAD COURSES FROM SUPABASE =====
+    async function loadHomeCourses() {
+        const grid = document.getElementById('homeCourseGrid');
+        if (!grid) return;
+
+        try {
+            const config = await import('./supabase-config.js');
+            const supabase = config.supabase;
+
+            const { data: courses, error } = await supabase
+                .from('courses')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(6);
+
+            if (error) throw error;
+
+            if (!courses || courses.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column:1/-1; text-align:center; padding:60px 20px;">
+                        <span style="font-size:3rem; display:block; margin-bottom:16px;">📚</span>
+                        <p style="color:#777; font-size:1.1rem;">กำลังเตรียมคอร์สเรียน เร็วๆ นี้!</p>
+                        <a href="courses.html" style="display:inline-block; margin-top:16px; color:var(--accent-light, #6B8A3E);">ดูทั้งหมด →</a>
+                    </div>`;
+                return;
+            }
+
+            const levelLabels = { beginner: 'ระดับเริ่มต้น', intermediate: 'ระดับกลาง', advanced: 'ระดับสูง' };
+
+            grid.innerHTML = courses.map(c => `
+                <div class="course-card" data-level="${c.level}" onclick="window.location.href='course-viewer.html?id=${c.id}'">
+                    <div class="course-card-image">
+                        <img src="${c.cover_image || 'images/hero_banner.png'}" alt="${c.title}" loading="lazy" onerror="this.src='images/hero_banner.png'">
+                        <span class="course-level ${c.level}">${levelLabels[c.level] || c.level}</span>
+                    </div>
+                    <div class="course-card-body">
+                        <h3>${c.title}</h3>
+                        <p>${c.description || ''}</p>
+                        <div class="course-meta">
+                            <span class="lessons">🎥 ${c.clip_count || 0} คลิป</span>
+                            <a href="course-viewer.html?id=${c.id}" class="course-link">เริ่มเรียน →</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Course filter tabs
+            document.querySelectorAll('.course-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.course-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    const filter = tab.dataset.filter;
+                    grid.querySelectorAll('.course-card').forEach(card => {
+                        card.style.display = (filter === 'all' || card.dataset.level === filter) ? '' : 'none';
+                    });
+                });
+            });
+        } catch (e) {
+            console.error('Error loading courses:', e);
+            grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; color:#777;">ไม่สามารถโหลดคอร์สได้</div>';
+        }
+    }
+
+    // ===== LOAD PRODUCTS FROM SUPABASE =====
+    async function loadHomeProducts() {
+        const grid = document.getElementById('homeShopGrid');
+        if (!grid) return;
+
+        try {
+            const config = await import('./supabase-config.js');
+            const supabase = config.supabase;
+
+            const { data: products, error } = await supabase
+                .from('products')
+                .select('*')
+                .eq('is_active', true)
+                .order('sort_order');
+
+            if (error) throw error;
+
+            if (!products || products.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column:1/-1; text-align:center; padding:60px 20px;">
+                        <span style="font-size:3rem; display:block; margin-bottom:16px;">🛒</span>
+                        <p style="color:#777; font-size:1.1rem;">กำลังเตรียมสินค้า เร็วๆ นี้!</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = products.map(p => `
+                <div class="shop-card">
+                    ${p.badge ? `<span class="shop-card-badge">${p.badge}</span>` : ''}
+                    <div class="shop-card-image">
+                        <img src="${p.image_url || 'images/shop_kit.png'}" alt="${p.title}" loading="lazy" onerror="this.src='images/shop_kit.png'">
+                    </div>
+                    <div class="shop-card-body">
+                        <h3>${p.title}</h3>
+                        <p>${p.description || ''}</p>
+                        <div class="shop-price">
+                            <span class="price">฿${Number(p.price).toLocaleString()} ${p.original_price ? `<span class="original">฿${Number(p.original_price).toLocaleString()}</span>` : ''}</span>
+                            <button class="btn-cart" onclick="window.openOrderForm('${p.id}', '${p.title.replace(/'/g, "\\'")}', ${p.price})">🛒 สั่งซื้อ</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        } catch (e) {
+            console.error('Error loading products:', e);
+            grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; color:#777;">ไม่สามารถโหลดสินค้าได้</div>';
+        }
+    }
+
+    // ===== ORDER FORM MODAL =====
+    window.openOrderForm = function(productId, productTitle, price) {
+        // สร้าง modal ถ้ายังไม่มี
+        let modal = document.getElementById('orderModal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'orderModal';
+            modal.className = 'order-modal-overlay';
+            modal.innerHTML = `
+                <div class="order-modal">
+                    <button class="order-modal-close" onclick="document.getElementById('orderModal').style.display='none'">&times;</button>
+                    <h2>🛒 แบบฟอร์มสั่งซื้อ</h2>
+                    <p class="order-product-name" id="orderProductName"></p>
+                    <p class="order-product-price" id="orderProductPrice"></p>
+                    <form id="orderForm">
+                        <input type="hidden" id="orderProductId">
+                        <input type="hidden" id="orderTotalPrice">
+                        <div class="order-field">
+                            <label>ชื่อ-นามสกุล *</label>
+                            <input type="text" id="orderName" required placeholder="กรอกชื่อ-นามสกุล">
+                        </div>
+                        <div class="order-field">
+                            <label>เบอร์โทรศัพท์ *</label>
+                            <input type="tel" id="orderPhone" required placeholder="08x-xxx-xxxx">
+                        </div>
+                        <div class="order-field">
+                            <label>อีเมล</label>
+                            <input type="email" id="orderEmail" placeholder="example@email.com">
+                        </div>
+                        <div class="order-field">
+                            <label>ที่อยู่จัดส่ง *</label>
+                            <textarea id="orderAddress" required rows="3" placeholder="กรอกที่อยู่สำหรับจัดส่ง"></textarea>
+                        </div>
+                        <div class="order-field">
+                            <label>จำนวน</label>
+                            <input type="number" id="orderQty" value="1" min="1" max="10" onchange="document.getElementById('orderTotalDisplay').textContent = '฿' + (this.value * parseFloat(document.getElementById('orderTotalPrice').value)).toLocaleString()">
+                        </div>
+                        <div class="order-field">
+                            <label>หมายเหตุ</label>
+                            <textarea id="orderNote" rows="2" placeholder="ระบุสี, ขนาด หรือรายละเอียดเพิ่มเติม"></textarea>
+                        </div>
+                        <div class="order-total">
+                            รวมทั้งหมด: <strong id="orderTotalDisplay"></strong>
+                        </div>
+                        <button type="submit" class="btn-order-submit">
+                            <span class="btn-text">✅ ยืนยันสั่งซื้อ</span>
+                            <span class="btn-loader" style="display:none;"></span>
+                        </button>
+                        <div id="orderMessage" style="display:none; margin-top:12px; text-align:center;"></div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            // Order submit handler
+            document.getElementById('orderForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = modal.querySelector('.btn-order-submit');
+                const msg = document.getElementById('orderMessage');
+                btn.querySelector('.btn-text').style.display = 'none';
+                btn.querySelector('.btn-loader').style.display = 'inline-block';
+                btn.disabled = true;
+
+                try {
+                    const config = await import('./supabase-config.js');
+                    const supabase = config.supabase;
+                    const qty = parseInt(document.getElementById('orderQty').value) || 1;
+                    const unitPrice = parseFloat(document.getElementById('orderTotalPrice').value);
+
+                    const { error } = await supabase.from('orders').insert({
+                        customer_name: document.getElementById('orderName').value.trim(),
+                        customer_phone: document.getElementById('orderPhone').value.trim(),
+                        customer_email: document.getElementById('orderEmail').value.trim(),
+                        customer_address: document.getElementById('orderAddress').value.trim(),
+                        product_id: document.getElementById('orderProductId').value,
+                        product_title: document.getElementById('orderProductName').textContent,
+                        quantity: qty,
+                        total_price: unitPrice * qty,
+                        note: document.getElementById('orderNote').value.trim()
+                    });
+
+                    if (error) throw error;
+
+                    msg.style.display = 'block';
+                    msg.style.color = '#2ECC71';
+                    msg.textContent = '🎉 สั่งซื้อสำเร็จ! เราจะติดต่อกลับเร็วๆ นี้';
+                    document.getElementById('orderForm').reset();
+                    setTimeout(() => { modal.style.display = 'none'; msg.style.display = 'none'; }, 3000);
+                } catch (err) {
+                    msg.style.display = 'block';
+                    msg.style.color = '#E74C3C';
+                    msg.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
+                } finally {
+                    btn.querySelector('.btn-text').style.display = '';
+                    btn.querySelector('.btn-loader').style.display = 'none';
+                    btn.disabled = false;
+                }
+            });
+
+            // Close on overlay click
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.style.display = 'none';
+            });
+        }
+
+        // Fill data
+        document.getElementById('orderProductId').value = productId;
+        document.getElementById('orderProductName').textContent = productTitle;
+        document.getElementById('orderProductPrice').textContent = '฿' + Number(price).toLocaleString() + ' / ชิ้น';
+        document.getElementById('orderTotalPrice').value = price;
+        document.getElementById('orderTotalDisplay').textContent = '฿' + Number(price).toLocaleString();
+        document.getElementById('orderQty').value = 1;
+        modal.style.display = 'flex';
+    };
+
+    // Load data
+    loadHomeCourses();
+    loadHomeProducts();
 
 });
